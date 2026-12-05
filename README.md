@@ -5,14 +5,14 @@ Set up a fresh Mac on macOS 27 (Apple Silicon). The research behind it is in `re
 ## Use
 
 ```sh
-curl -fsSL <raw url of bootstrap.sh> | bash   # asks for the repo, clones to ~/mac-setup
+curl -fsSL https://raw.githubusercontent.com/jmatura02/mac-setup-scripts/main/bootstrap.sh | bash
 ~/mac-setup/setup.sh     # cleanup, install apps, then refresh
 ~/mac-setup/refresh.sh   # pull and re-apply settings and dotfiles, installs nothing
 ~/mac-setup/cleanup.sh   # remove listed apps (asks y/N), reset the settings list
 ./test.sh                # self-check of the settings list, changes nothing
 ```
 
-You can give bootstrap a local path for testing. Later, switch the repo to a URL with `git -C ~/mac-setup remote set-url origin <url>`.
+When bootstrap asks for the repo, enter `https://github.com/jmatura02/mac-setup-scripts.git`. It clones to `~/mac-setup`. A local path also works, for testing. To switch an existing clone to another repo: `git -C ~/mac-setup remote set-url origin <url>`.
 
 - **Lists:** apps, casks and the settings list are all in `lib.sh`.
 - **Dotfiles:** everything in `dotfiles/` is copied into `~`, overwriting files of the same name. That includes `~/.claude/settings.json`, `~/.zprofile` and `~/.config/nvim`.

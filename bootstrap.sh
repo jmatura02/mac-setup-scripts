@@ -1,5 +1,5 @@
 #!/bin/bash
-# curl -fsSL <raw url of this file> | bash
+# curl -fsSL https://raw.githubusercontent.com/jmatura02/mac-setup-scripts/main/bootstrap.sh | bash
 # Asks for your repo, clones it to ~/mac-setup, and stops.
 set -eEuo pipefail
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*"; }
