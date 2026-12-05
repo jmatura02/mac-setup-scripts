@@ -30,7 +30,7 @@ Build me the simplest possible set of shell scripts to set up a fresh Mac on mac
 - Disable notifications for every app.
 - If notifications can only be disabled after apps are installed, do it last.
 - Disable mouse acceleration.
-- Move the Dock to the right side.
+- Move the Dock to the left side.
 - Make Dock hide and show instant with no animation.
 
 ## Step 3: Install apps

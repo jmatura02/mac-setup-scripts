@@ -16,7 +16,7 @@ CASKS=(
 # The settings list: domain|key|type value. setup writes it, cleanup deletes it.
 # Domains starting with / are written with sudo.
 SETTINGS=(
-  "com.apple.dock|orientation|-string right"
+  "com.apple.dock|orientation|-string left"
   "com.apple.dock|autohide|-bool true"
   "com.apple.dock|autohide-delay|-float 0"
   "com.apple.dock|autohide-time-modifier|-float 0"
