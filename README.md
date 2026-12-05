@@ -1,0 +1,57 @@
+# mac-setup
+
+Set up a fresh Mac on macOS 27 (Apple Silicon). The research behind it is in `reports/`.
+
+## Use
+
+```sh
+curl -fsSL <raw url of bootstrap.sh> | bash   # asks for the repo, clones to ~/mac-setup
+~/mac-setup/setup.sh     # cleanup, install apps, then refresh
+~/mac-setup/refresh.sh   # pull and re-apply settings and dotfiles, installs nothing
+~/mac-setup/cleanup.sh   # remove listed apps (asks y/N), reset the settings list
+./test.sh                # self-check of the settings list, changes nothing
+```
+
+You can give bootstrap a local path for testing. Later, switch the repo to a URL with `git -C ~/mac-setup remote set-url origin <url>`.
+
+- **Lists:** apps, casks and the settings list are all in `lib.sh`.
+- **Dotfiles:** everything in `dotfiles/` is copied into `~`, overwriting files of the same name. That includes `~/.claude/settings.json`, `~/.zprofile` and `~/.config/nvim`.
+
+## Clicks you still make
+
+- Confirm Brave as the default browser. macOS 27 shows the dialog twice (defaultbrowser issue #36).
+- Log out and back in so the mouse acceleration change takes effect.
+- Enter your sudo password.
+
+## Skipped (needs MDM, or is not scriptable on macOS 27)
+
+- **Notifications off for every app:** `com.apple.ncprefs` is gone on macOS 27, and the data is now in a protected container. Only the MDM `com.apple.notificationsettings` payload can do this, so turn them off by hand in System Settings > Notifications.
+- **Messages, FaceTime, App Store, Music, Game Center and Find My sign-in nags:** only MDM restrictions control these.
+- **Apple Account sign-in banner and badge:** only MDM can prevent them. `refresh.sh` clears the System Settings badge (`AttentionPrefBundleIDs`), but macOS can bring it back. Disabling `followupd` would be a hack and breaks iCloud and AirDrop.
+- **Setup Assistant screens:** `refresh.sh` writes the `DidSee*` and `LastSeen*` keys and clears `MiniBuddyLaunch`. This is best effort, and the stamps go stale after each macOS update, so re-run refresh after updating. Only MDM (`SkipSetupItems`) reliably skips these screens:
+  - Welcome to macOS (OSShowcase)
+  - Age Range
+  - Apple Account
+  - FileVault
+  - the first-boot OOBE
+- **Cookie AutoDelete:** it is gone from the Chrome Web Store (no Manifest V3 version), so it is left out of the Brave forcelist.
+
+## Notes
+
+- **Brave extensions:** these are force-installed through `/Library/Managed Preferences/com.brave.Browser.plist`, written with sudo. That is the path Brave documents. A user-level `defaults write` is ignored for this policy. Check it at `brave://policy` (it should say Mandatory / Platform). It is untested whether macOS keeps a hand-written file there across reboots without MDM. If it doesn't, `refresh.sh` rewrites it.
+- **Location Services:** turned off with the method from the macOS 26 STIG (sudo, then restart locationd). Cleanup deletes the key like every other setting. It may stay off after that, which is fine.
+- **Cleanup does not remove:**
+  - Homebrew
+  - copied dotfiles
+  - `~/.claude` and `~/.config/ponytail`, which hold your Claude history, so they are kept on purpose
+  - a hand-installed Claude Code's `~/.local/share/claude`
+- **Testing in a VM:** use Tart with a vanilla image (`brew install openai/tools/tart`). There is no prebuilt macOS 27 image, so build one with `tart create --from-ipsw=latest`. The default login is admin/admin.
+
+## Status
+
+- **2026-12-05:** scripts written from the research in `reports/`. `test.sh` passes. Nothing has run on a real Mac yet.
+- **Next:** test in a Tart VM against "Done when" in `PROMPT.md`. Check these first:
+  - Brave's policy file survives a reboot
+  - `claude plugin install` works before logging in to Claude
+  - the Homebrew install works under `curl | bash`
+  - the `defaultbrowser` output check
