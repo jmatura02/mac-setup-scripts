@@ -45,7 +45,7 @@ You can give bootstrap a local path for testing. Later, switch the repo to a URL
   - copied dotfiles
   - `~/.claude` and `~/.config/ponytail`, which hold your Claude history, so they are kept on purpose
   - a hand-installed Claude Code's `~/.local/share/claude`
-- **Testing in a VM:** use Tart with a vanilla image (`brew install openai/tools/tart`). There is no prebuilt macOS 27 image, so build one with `tart create --from-ipsw=latest`. The default login is admin/admin.
+- **Testing in a VM:** use Tart with a vanilla image (`brew install openai/tools/tart`). There is no prebuilt macOS 27 image, so build one with `tart create --from-ipsw=latest`. You create the user yourself in Setup Assistant (admin/admin is only for the prebuilt cirruslabs images).
 
 ## Status
 
