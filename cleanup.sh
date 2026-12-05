@@ -29,5 +29,8 @@ fi
 
 log INFO "Resetting settings"
 each_setting delete
+if sudo profiles list -all | grep -q local.mac-setup.brave; then
+  sudo profiles remove -identifier local.mac-setup.brave
+fi
 killall Dock
 log INFO "Cleanup done"

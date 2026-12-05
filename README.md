@@ -19,6 +19,7 @@ When bootstrap asks for the repo, enter `https://github.com/jmatura02/mac-setup-
 
 ## Clicks you still make
 
+- Install the Brave extensions profile: the first `refresh.sh` opens it, then click Install in System Settings > General > Device Management.
 - Confirm Brave as the default browser. macOS 27 shows the dialog twice (defaultbrowser issue #36).
 - Log out and back in so the mouse acceleration change takes effect.
 - Open `claude` once. It installs ponytail from `~/.claude/settings.json`, with auto-update on.
@@ -39,7 +40,7 @@ When bootstrap asks for the repo, enter `https://github.com/jmatura02/mac-setup-
 
 ## Notes
 
-- **Brave extensions:** these are force-installed through `/Library/Managed Preferences/com.brave.Browser.plist`, written with sudo. That is the path Brave documents. A user-level `defaults write` is ignored for this policy. Check it at `brave://policy` (it should say Mandatory / Platform). It is untested whether macOS keeps a hand-written file there across reboots without MDM. If it doesn't, `refresh.sh` rewrites it.
+- **Brave extensions:** these are force-installed by `brave.mobileconfig`, a configuration profile you approve once. Writing `/Library/Managed Preferences/com.brave.Browser.plist` with `sudo defaults write` failed on macOS 27.2.1: no error, and no file. That folder belongs to installed profiles (Screen Time puts one there too), so writing to it by hand would be a hack. Check the policy at `brave://policy` (it should say Mandatory / Platform). `cleanup.sh` removes the profile.
 - **Location Services:** turned off with the method from the macOS 26 STIG (sudo, then restart locationd). Cleanup deletes the key like every other setting. It may stay off after that, which is fine.
 - **Cleanup does not remove:**
   - Homebrew
@@ -52,8 +53,10 @@ When bootstrap asks for the repo, enter `https://github.com/jmatura02/mac-setup-
 
 - **2026-12-05:** scripts written from the research in `reports/`. `test.sh` passes. Nothing has run on a real Mac yet.
 - **2026-12-05:** review fixes. ponytail now installs from the dotfile instead of the `claude plugin` CLI, the cleanup prompt warns about app data, and the duplicate Homebrew install is gone.
+- **2026-12-05:** first run on a real Mac (27.2.1). `sudo defaults write` into `/Library/Managed Preferences` wrote nothing, so the Brave extensions moved to `brave.mobileconfig`. Cleanup removes the profile only when it is installed, so a failed removal shows as an error.
 - **Next:** test in a Tart VM against "Done when" in `PROMPT.md`. Check these first:
-  - Brave's policy file survives a reboot
+  - the Brave profile installs, shows in `brave://policy`, and `cleanup.sh` removes it
+  - Location Services is off (`sudo defaults read /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd LocationServicesEnabled` prints 0). The write prints `sandbox_extension_issue_file failed` but exits 0
   - ponytail installs on the first `claude` launch
   - the Homebrew install works under `curl | bash`
   - the `defaultbrowser` output check

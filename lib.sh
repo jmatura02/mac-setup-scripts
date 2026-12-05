@@ -22,12 +22,6 @@ SETTINGS=(
   "com.apple.dock|autohide-time-modifier|-float 0"
   "NSGlobalDomain|com.apple.mouse.linear|-bool true"
   "/var/db/locationd/Library/Preferences/ByHost/com.apple.locationd|LocationServicesEnabled|-bool false"
-  "/Library/Managed Preferences/com.brave.Browser|ExtensionInstallForcelist|-array
-    jplgfhpmjnbigmhklmmbgecoobifkmpa;https://clients2.google.com/service/update2/crx
-    bgnkhhnnamicmpeenaelnjfhikgbkllg;https://clients2.google.com/service/update2/crx
-    pkehgijcmpdhfbdbbnkijodmdjhbjlgp;https://clients2.google.com/service/update2/crx
-    ldpochfccmkkmhdbclfhpagapcfdljkj;https://clients2.google.com/service/update2/crx
-    bkdgflcldnnnapblkhphbgpggdiikppg;https://clients2.google.com/service/update2/crx"
 )
 # Setup Assistant screens (best effort, see README). Version stamps use the running macOS.
 for k in Accessibility ActivationLock AppearanceSetup ApplePaySetup AppStore CloudSetup \
