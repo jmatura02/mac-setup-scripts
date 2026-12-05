@@ -54,11 +54,3 @@ each_setting() {
     fi
   done
 }
-
-install_brew() {
-  if ! command -v brew >/dev/null; then
-    log INFO "Installing Homebrew"
-    NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" </dev/null
-    eval "$(/opt/homebrew/bin/brew shellenv)"
-  fi
-}

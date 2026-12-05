@@ -21,6 +21,7 @@ You can give bootstrap a local path for testing. Later, switch the repo to a URL
 
 - Confirm Brave as the default browser. macOS 27 shows the dialog twice (defaultbrowser issue #36).
 - Log out and back in so the mouse acceleration change takes effect.
+- Open `claude` once. It installs ponytail from `~/.claude/settings.json`, with auto-update on.
 - Enter your sudo password.
 
 ## Skipped (needs MDM, or is not scriptable on macOS 27)
@@ -50,8 +51,9 @@ You can give bootstrap a local path for testing. Later, switch the repo to a URL
 ## Status
 
 - **2026-12-05:** scripts written from the research in `reports/`. `test.sh` passes. Nothing has run on a real Mac yet.
+- **2026-12-05:** review fixes. ponytail now installs from the dotfile instead of the `claude plugin` CLI, the cleanup prompt warns about app data, and the duplicate Homebrew install is gone.
 - **Next:** test in a Tart VM against "Done when" in `PROMPT.md`. Check these first:
   - Brave's policy file survives a reboot
-  - `claude plugin install` works before logging in to Claude
+  - ponytail installs on the first `claude` launch
   - the Homebrew install works under `curl | bash`
   - the `defaultbrowser` output check

@@ -14,7 +14,7 @@ main() { # wrapped so the whole script is read before stdin is touched
     repo=${repo/#\~/$HOME}
     sudo -v
     # /usr/bin/git is a stub until Command Line Tools exist; the Homebrew installer adds them.
-    if ! command -v brew >/dev/null && [ ! -x /opt/homebrew/bin/brew ]; then
+    if [ ! -x /opt/homebrew/bin/brew ]; then
       log INFO "Installing Homebrew"
       NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" </dev/null
     fi

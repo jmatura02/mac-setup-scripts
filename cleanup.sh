@@ -15,9 +15,8 @@ done
 if [ ${#items[@]} -gt 0 ]; then
   log INFO "Will remove:"
   printf '  %s\n' "${items[@]}"
-  read -rp "Remove these? [y/N] " ok </dev/tty
+  read -rp "Remove these and their app data? [y/N] " ok </dev/tty
   if [ "$ok" != y ] && [ "$ok" != Y ]; then log INFO "Aborted"; exit 1; fi
-  if command -v claude >/dev/null; then claude plugin marketplace remove ponytail 2>/dev/null || true; fi
   for i in "${items[@]}"; do
     log INFO "Removing ${i#* }"
     case $i in
