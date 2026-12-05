@@ -15,8 +15,7 @@ done
 if [ ${#items[@]} -gt 0 ]; then
   log INFO "Will remove:"
   printf '  %s\n' "${items[@]}"
-  # macOS protects app data (com.apple.macl), so zap gets EPERM even with sudo.
-  # macOS 27 has no per-user TCC dir (brew's check path); the system one is also Full Disk Access protected.
+  # zap gets EPERM on protected app data without Full Disk Access, which also guards the system TCC dir.
   if ! ls /Library/Application\ Support/com.apple.TCC &>/dev/null; then
     log ERROR "Give your terminal Full Disk Access (System Settings > Privacy & Security), reopen it, run again"
     exit 1
