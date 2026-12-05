@@ -19,6 +19,7 @@ When bootstrap asks for the repo, enter `https://github.com/jmatura02/mac-setup-
 
 ## Clicks you still make
 
+- Give your terminal Full Disk Access (System Settings > Privacy & Security) before `cleanup.sh` or `setup.sh`, then reopen it. macOS 27 protects app data (`com.apple.macl`), so without it `brew --zap` can't remove Brave's profile even with sudo. Cleanup checks for this before it asks y/N.
 - Install the Brave extensions profile: the first `refresh.sh` opens it, then click Install in System Settings > General > Device Management.
 - Confirm Brave as the default browser. macOS 27 shows the dialog twice (defaultbrowser issue #36).
 - Log out and back in so the mouse acceleration change takes effect.
@@ -54,6 +55,7 @@ When bootstrap asks for the repo, enter `https://github.com/jmatura02/mac-setup-
 - **2026-12-05:** scripts written from the research in `reports/`. `test.sh` passes. Nothing has run on a real Mac yet.
 - **2026-12-05:** review fixes. ponytail now installs from the dotfile instead of the `claude plugin` CLI, the cleanup prompt warns about app data, and the duplicate Homebrew install is gone.
 - **2026-12-05:** first run on a real Mac (27.2.1). `sudo defaults write` into `/Library/Managed Preferences` wrote nothing, so the Brave extensions moved to `brave.mobileconfig`. Cleanup removes the profile only when it is installed, so a failed removal shows as an error.
+- **2026-12-05:** second real-Mac run. `brew uninstall --zap brave-browser` failed with `Operation not permitted` on Brave's profile while Brave was still running, and left the cask half removed. Cleanup now checks for Full Disk Access first, kills the listed apps, and zaps with `--force` so a re-run finishes a half-done uninstall. Added `CLAUDE.md` with the repo's working rules.
 - **Next:** test in a Tart VM against "Done when" in `PROMPT.md`. Check these first:
   - the Brave profile installs, shows in `brave://policy`, and `cleanup.sh` removes it
   - Location Services is off (`sudo defaults read /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd LocationServicesEnabled` prints 0). The write prints `sandbox_extension_issue_file failed` but exits 0

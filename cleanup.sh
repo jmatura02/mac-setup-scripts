@@ -15,12 +15,18 @@ done
 if [ ${#items[@]} -gt 0 ]; then
   log INFO "Will remove:"
   printf '  %s\n' "${items[@]}"
+  # macOS protects app data (com.apple.macl), so zap gets EPERM even with sudo. Same check brew uses.
+  if [ ! -r ~/Library/Application\ Support/com.apple.TCC ]; then
+    log ERROR "Give your terminal Full Disk Access (System Settings > Privacy & Security), reopen it, run again"
+    exit 1
+  fi
   read -rp "Remove these and their app data? [y/N] " ok </dev/tty
   if [ "$ok" != y ] && [ "$ok" != Y ]; then log INFO "Aborted"; exit 1; fi
+  for c in "${CASKS[@]}"; do pkill -9 -f "^${c#*|}/" || true; done # quit apps so they stop writing their data
   for i in "${items[@]}"; do
     log INFO "Removing ${i#* }"
     case $i in
-      cask*) brew uninstall --cask --zap "${i#* }" ;;
+      cask*) brew uninstall --cask --zap --force "${i#* }" ;; # --force: re-run after a half-done uninstall
       formula*) brew uninstall "${i#* }" ;;
       path*) sudo rm -rf "${i#* }" ;;
     esac
