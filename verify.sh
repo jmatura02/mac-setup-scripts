@@ -37,12 +37,9 @@ check "Universal Control off" forced com.apple.universalcontrol Disable true
 check "AirPlay receiver off" forced com.apple.airplay.security ReceiverDisabled true
 check "Image Playground iCloud off" forced com.apple.icloud.managed DisableImagePlaygroundiCloudSetting true
 
-brave="$HOME/Library/Application Support/BraveSoftware/Brave-Browser/Default"
-# Copied from the initial preferences dotfile when Brave creates the profile
-check "Brave vertical tabs on" [ "$(plutil -extract brave.tabs.vertical_tabs_enabled raw -o - "$brave/Preferences")" = true ]
-
 # Brave extensions from the profile's forcelist
+ext="$HOME/Library/Application Support/BraveSoftware/Brave-Browser/Default/Extensions"
 for id in $(grep -o '[a-p]\{32\};' "$DIR/mac-setup.mobileconfig" | tr -d ';'); do
-  check "Brave extension $id installed" test -d "$brave/Extensions/$id"
+  check "Brave extension $id installed" test -d "$ext/$id"
 done
 [ "$fails" = 0 ] || exit 1

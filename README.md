@@ -16,15 +16,16 @@ curl -fsSL https://raw.githubusercontent.com/jmatura02/mac-setup-scripts/main/bo
 When bootstrap asks for the repo, enter `https://github.com/jmatura02/mac-setup-scripts.git`. It clones to `~/mac-setup`. A local path also works, for testing. To switch an existing clone to another repo: `git -C ~/mac-setup remote set-url origin <url>`.
 
 - **Lists:** apps, casks and the settings list are all in `lib.sh`.
-- **Dotfiles:** everything in `dotfiles/` is copied into `~`, overwriting files of the same name. That includes `~/.claude/settings.json`, `~/.zprofile`, `~/.config/nvim` and Brave's initial preferences.
+- **Dotfiles:** everything in `dotfiles/` is copied into `~`, overwriting files of the same name. That includes `~/.claude/settings.json`, `~/.zprofile` and `~/.config/nvim`.
 
 ## Clicks you still make
 
-- Give your terminal Full Disk Access (System Settings > Privacy & Security) before `cleanup.sh`, `setup.sh` or `refresh.sh`, then reopen it. `refresh.sh` copies a dotfile into Brave's protected folder. macOS 27 protects app data (`com.apple.macl`), so without it `brew --zap` can't remove Brave's profile even with sudo. Cleanup checks for this before it asks y/N.
+- Give your terminal Full Disk Access (System Settings > Privacy & Security) before `cleanup.sh` or `setup.sh`, then reopen it. macOS 27 protects app data (`com.apple.macl`), so without it `brew --zap` can't remove Brave's profile even with sudo. Cleanup checks for this before it asks y/N.
 - Install the profile: `refresh.sh` opens it (named "<your username> mac-setup") when it isn't installed. Click Install in System Settings > General > Device Management. After `mac-setup.mobileconfig` changes, run `sudo profiles remove -identifier local.mac-setup` and then `refresh.sh`.
 - Turn off Local Network access per app in System Settings > Privacy & Security > Local Network. No profile key or tool covers it.
 - Turn off the Apple Intelligence switch itself, if it is on. There is no key for it; the profile only turns off its features.
 - Confirm Brave as the default browser. macOS 27 shows the dialog twice (defaultbrowser issue #36).
+- Turn on vertical tabs in Brave: right-click the tab strip > Use Vertical Tabs (or Settings > Appearance > Tabs). Brave 1.100 has no policy for it, only the profile pref `brave.tabs.vertical_tabs_enabled`, and editing a profile's `Preferences` file by hand would be a hack. It lasts until `cleanup.sh` zaps the profile.
 - Log out and back in so the mouse acceleration change takes effect.
 - Open `claude` once. It installs ponytail from `~/.claude/settings.json`, with auto-update on.
 - Enter your sudo password.
@@ -51,7 +52,6 @@ When bootstrap asks for the repo, enter `https://github.com/jmatura02/mac-setup-
   - Setup Assistant skip items: only visible at the next macOS update or with a new user.
 - **Brave extensions:** these are force-installed by the profile. Writing `/Library/Managed Preferences/com.brave.Browser.plist` with `sudo defaults write` failed on macOS 27.2.1: no error, and no file. That folder belongs to installed profiles (Screen Time puts one there too), so writing to it by hand would be a hack. Check the policy at `brave://policy` (it should say Mandatory / Platform). `cleanup.sh` removes the profile.
 - **Brave settings:** the same profile turns off Rewards, Wallet, VPN, News, Leo (`BraveAIChatEnabled`), local AI, the built-in AI APIs, and Chromium's generative AI features (`GenAiDefaultSettings` = 2). Tor windows stay on. Policy settings show as managed and can't be changed in Brave until the profile is removed.
-- **Brave vertical tabs:** no policy exists, only the profile pref `brave.tabs.vertical_tabs_enabled`. Brave still reads Chromium's initial preferences file (`~/Library/Application Support/BraveSoftware/Brave-Browser/Chromium Initial Preferences`, from `dotfiles/`) and copies it into a new profile. That only happens when the profile is created, so it works after `cleanup.sh` + `setup.sh`, but `refresh.sh` can't turn vertical tabs back on in an existing profile. `verify.sh` reads the pref from the profile's `Preferences`.
 - **Cookie AutoDelete V3** (`jofioghmpdcgiiobkhmdojhjbjiejfbd`, [source](https://github.com/VasilisPlavos/Cookie-AutoDeleteV3), MIT) replaces the original, which left the Chrome Web Store with Manifest V2. It is the original's code ported to Manifest V3. Cookie Guardian had more users (7K vs 6K), but its source isn't published.
 - **Location Services:** turned off with the method from the macOS 26 STIG (sudo, then restart locationd). Cleanup deletes the key like every other setting. It may stay off after that, which is fine.
 - **Cleanup does not remove:**
@@ -71,7 +71,7 @@ When bootstrap asks for the repo, enter `https://github.com/jmatura02/mac-setup-
 - **2026-12-05:** fourth real-Mac run finished cleanly. The Brave profile still needs its Install click. The Dock now goes on the left instead of the right.
 - **2026-12-06:** dropped the DuckDuckGo extension. Brave 1.100 blocks policy installs that change the search engine on a Mac without MDM (`extensions.blocked_low_trust_policy_installs`), and DDG does. Added Cookie AutoDelete V3 to the forcelist, Brave policies that turn off Rewards, Wallet, VPN, News and AI, and Discord to the casks. Tested on the Mac: the policies are live in Managed Preferences and Cookie AutoDelete V3 installed. Discord's install and cleanup were not tested.
 - **2026-12-06:** `brave.mobileconfig` became `mac-setup.mobileconfig`, which adds privacy restrictions, notification settings, Setup Assistant skip items, firewall and screen lock. `cleanup.sh` resets app permissions. New `verify.sh` asks the system whether each setting took effect, and `refresh.sh` runs it at the end. Installed on the Mac (27.2.1): all 21 checks pass. The profile shows as "<username> mac-setup". Not yet run through `cleanup.sh` and `setup.sh`.
-- **2026-12-06:** Brave vertical tabs on through Chromium's initial preferences file, copied as a dotfile. Tested by hand on the Mac in a throwaway Brave profile: tabs came up vertical. `verify.sh` checks the pref. Not yet run through `cleanup.sh` and `setup.sh`, so the check fails on the existing profile until then.
+- **2026-12-06:** vertical tabs in Brave are a click (see above). Brave 1.100 has no policy for them: none in the binary's policy names, and Edge's `VerticalTabsAllowed` is Edge-only. Tried Chromium's initial preferences file as a dotfile instead and reverted it: the copy into Brave's protected folder failed without Full Disk Access and stopped `refresh.sh`, and it only applies to a new profile.
 - **Next:** test in a Tart VM against "Done when" in `PROMPT.md`. Check these first:
   - the Brave profile installs, shows in `brave://policy`, and `cleanup.sh` removes it
   - Location Services is off (`sudo defaults read /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd LocationServicesEnabled` prints 0). The write prints `sandbox_extension_issue_file failed` but exits 0
