@@ -12,4 +12,5 @@ check "defaults write com.apple.SetupAssistant LastSeenBuddyBuildVersion -string
 check "defaults delete NSGlobalDomain com.apple.mouse.linear"
 [ "$(grep -c '^defaults write com.apple.SetupAssistant DidSee' <<<"$out")" = 15 ] || { echo "FAIL: DidSee count"; exit 1; }
 plutil -lint -s "$DIR/mac-setup.mobileconfig" || { echo "FAIL: mac-setup.mobileconfig"; exit 1; }
+[ "$(plutil -extract brave.tabs.vertical_tabs_enabled raw -o - "$DIR/dotfiles/Library/Application Support/BraveSoftware/Brave-Browser/Chromium Initial Preferences")" = true ] || { echo "FAIL: Brave initial preferences"; exit 1; }
 echo "OK"
