@@ -10,6 +10,7 @@ FORMULAE=(git neovim defaultbrowser)
 CASKS=(
   "brave-browser|/Applications/Brave Browser.app"
   "proton-mail|/Applications/Proton Mail.app"
+  "discord|/Applications/Discord.app"
   "claude-code|$HOME/.local/bin/claude"
 )
 

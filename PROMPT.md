@@ -39,10 +39,12 @@ Build me the simplest possible set of shell scripts to set up a fresh Mac on mac
 - Install Brave.
 - Set Brave as the default browser (one macOS confirm click is fine).
 - Install Brave extensions with a Brave policy plist (ExtensionInstallForcelist).
-- Extensions: Proton VPN, AdGuard, Privacy Badger, Decentraleyes, DuckDuckGo Privacy Essentials, Cookie AutoDelete.
+- Extensions: Proton VPN, AdGuard, Privacy Badger, Decentraleyes, Cookie AutoDelete.
+- Brave settings: Rewards, Wallet, VPN, News and all AI off. Tor windows stay on.
 - Install Claude Code.
 - Install the ponytail Claude plugin with auto-update on.
 - Install Proton Mail.
+- Install Discord.
 - Install nvim.
 
 ## Step 4: Config files
