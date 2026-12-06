@@ -35,7 +35,13 @@ fi
 
 log INFO "Resetting settings"
 each_setting delete
-tccutil reset All # user-level app permissions (Photos, Camera, Contacts...) back to "ask"; no sudo keeps Full Disk Access
+# App permissions back to "ask". Not "All": that also deletes the terminal's Full Disk Access, even without sudo.
+for s in Accessibility AddressBook AppleEvents BluetoothAlways Calendar Camera DeveloperTool FocusStatus ListenEvent \
+  MediaLibrary Microphone Pasteboard Photos PostEvent Reminders RemoteDesktop ScreenCapture SpeechRecognition \
+  SystemPolicyAppBundles SystemPolicyAppData SystemPolicyDesktopFolder SystemPolicyDocumentsFolder \
+  SystemPolicyDownloadsFolder SystemPolicyNetworkVolumes SystemPolicyRemovableVolumes SystemPolicySysAdminFiles; do
+  tccutil reset "$s" >/dev/null
+done
 if sudo profiles list -all | grep -qE 'local\.mac-setup[[:space:]]*$'; then
   sudo profiles remove -identifier local.mac-setup
 fi
