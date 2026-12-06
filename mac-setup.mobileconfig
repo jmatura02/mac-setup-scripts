@@ -49,6 +49,14 @@
 			<false/>
 			<key>GenAiDefaultSettings</key>
 			<integer>2</integer>
+			<key>BraveP3AEnabled</key>
+			<false/>
+			<key>MetricsReportingEnabled</key>
+			<false/>
+			<key>BraveStatsPingEnabled</key>
+			<false/>
+			<key>BraveWebDiscoveryEnabled</key>
+			<false/>
 		</dict>
 		<dict>
 			<key>PayloadType</key>
