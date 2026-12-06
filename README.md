@@ -10,6 +10,7 @@ curl -fsSL https://raw.githubusercontent.com/jmatura02/mac-setup-scripts/main/bo
 ~/mac-setup/refresh.sh   # pull and re-apply settings and dotfiles, installs nothing
 ~/mac-setup/cleanup.sh   # remove listed apps (asks y/N), reset the settings list
 ./test.sh                # self-check of the settings list, changes nothing
+./verify.sh              # asks the system whether settings took effect, changes nothing (refresh runs it too)
 ```
 
 When bootstrap asks for the repo, enter `https://github.com/jmatura02/mac-setup-scripts.git`. It clones to `~/mac-setup`. A local path also works, for testing. To switch an existing clone to another repo: `git -C ~/mac-setup remote set-url origin <url>`.
@@ -20,7 +21,9 @@ When bootstrap asks for the repo, enter `https://github.com/jmatura02/mac-setup-
 ## Clicks you still make
 
 - Give your terminal Full Disk Access (System Settings > Privacy & Security) before `cleanup.sh` or `setup.sh`, then reopen it. macOS 27 protects app data (`com.apple.macl`), so without it `brew --zap` can't remove Brave's profile even with sudo. Cleanup checks for this before it asks y/N.
-- Install the Brave profile: the first `refresh.sh` opens it, then click Install in System Settings > General > Device Management. After `brave.mobileconfig` changes, run `open ~/mac-setup/brave.mobileconfig` and install it again (it replaces the old one).
+- Install the profile: `refresh.sh` opens it (named "<your username> mac-setup") when it isn't installed. Click Install in System Settings > General > Device Management. After `mac-setup.mobileconfig` changes, run `sudo profiles remove -identifier local.mac-setup` and then `refresh.sh`.
+- Turn off Local Network access per app in System Settings > Privacy & Security > Local Network. No profile key or tool covers it.
+- Turn off the Apple Intelligence switch itself, if it is on. There is no key for it; the profile only turns off its features.
 - Confirm Brave as the default browser. macOS 27 shows the dialog twice (defaultbrowser issue #36).
 - Log out and back in so the mouse acceleration change takes effect.
 - Open `claude` once. It installs ponytail from `~/.claude/settings.json`, with auto-update on.
@@ -28,19 +31,25 @@ When bootstrap asks for the repo, enter `https://github.com/jmatura02/mac-setup-
 
 ## Skipped (needs MDM, or is not scriptable on macOS 27)
 
-- **Notifications off for every app:** `com.apple.ncprefs` is gone on macOS 27, and the data is now in a protected container. Only the MDM `com.apple.notificationsettings` payload can do this, so turn them off by hand in System Settings > Notifications.
+- **Notifications for apps not in the profile:** `com.apple.notificationsettings` has no wildcard, so the profile lists apps by bundle ID. A new app needs adding there, or turning off by hand. Security alerts (new login items, permission prompts, Software Update, Lockdown Mode) are left on.
+- **Denying app permissions ahead of time:** only a PPPC profile can, and that payload needs MDM. `cleanup.sh` runs `tccutil reset All` instead, so every app asks again.
+- **iCloud services restrictions** (`allowCloud*`): skipped. You aren't signed in to iCloud, so they would do nothing and can't be tested.
+- **XProtect malware upload off:** skipped. Nothing on the system shows whether it took effect.
 - **Messages, FaceTime, App Store, Music, Game Center and Find My sign-in nags:** only MDM restrictions control these.
 - **Apple Account sign-in banner and badge:** only MDM can prevent them. `refresh.sh` clears the System Settings badge (`AttentionPrefBundleIDs`), but macOS can bring it back. Disabling `followupd` would be a hack and breaks iCloud and AirDrop.
-- **Setup Assistant screens:** `refresh.sh` writes the `DidSee*` and `LastSeen*` keys and clears `MiniBuddyLaunch`. This is best effort, and the stamps go stale after each macOS update, so re-run refresh after updating. Only MDM (`SkipSetupItems`) reliably skips these screens:
-  - Welcome to macOS (OSShowcase)
-  - Age Range
-  - Apple Account
-  - FileVault
-  - the first-boot OOBE
+- **Setup Assistant screens:** the profile sets `SkipSetupItems`, and `refresh.sh` still writes the `DidSee*` and `LastSeen*` keys until the profile is proven on a macOS update. Neither covers the first-boot OOBE, which runs before any profile.
 
 ## Notes
 
-- **Brave extensions:** these are force-installed by `brave.mobileconfig`, a configuration profile you approve once. Writing `/Library/Managed Preferences/com.brave.Browser.plist` with `sudo defaults write` failed on macOS 27.2.1: no error, and no file. That folder belongs to installed profiles (Screen Time puts one there too), so writing to it by hand would be a hack. Check the policy at `brave://policy` (it should say Mandatory / Platform). `cleanup.sh` removes the profile.
+- **The profile (`mac-setup.mobileconfig`):** installed by hand, no MDM. Apple's schema ([apple/device-management](https://github.com/apple/device-management/tree/release/mdm/profiles), `allowmanualinstall: true`) allows every payload in it on macOS: Brave policy, restrictions, notification settings, Setup Assistant skip items, firewall and screen saver. It holds:
+  - restrictions: diagnostics, personalised ads, Spotlight web results, Siri, Apple Intelligence features (Writing Tools, Genmoji, Image Playground, Mail and Safari summaries, Notes transcription, ChatGPT), Handoff, Universal Control, iPhone Mirroring, AirDrop and AirPlay receiver all off. The Siri and Apple Intelligence keys are deprecated since macOS 26.4; their replacement (`intelligence.settings`, `siri.settings`) needs MDM, so these may stop working in a later macOS.
+  - notifications off for the listed apps, firewall and stealth mode on, password required right after sleep
+- **How `verify.sh` tests:** it asks the system for what it actually does: the firewall's own report, `sysadminctl` for the screen lock, AirDrop's live state, and whether ChatGPT shows as unavailable. For restrictions, macOS writes a derived setting into the domain each feature reads (Spotlight's `parsecEnabled`, Siri's `Assistant Allowed`, Handoff's `ActivityAdvertisingAllowed` and so on). `verify.sh` reads those the way the app does (`NSUserDefaults`, because `defaults read` skips managed values) and requires them to be forced. These checks were found by diffing the system before and after installing the profile on 27.2.1, and they fail when the profile is missing.
+- **Checked by eye, because the system shows no signal:**
+  - Notifications: System Settings > Notifications > any listed app shows notifications off. The notification store records the profile (each listed app's preview setting changes) but not the on/off state.
+  - iPhone Mirroring, Writing Tools, Genmoji, Mail and Safari summaries and Notes transcription: macOS sets `_isAppleIntelligenceRestricted`, but these features don't write a setting of their own. With Apple Intelligence off they can't be seen either way.
+  - Setup Assistant skip items: only visible at the next macOS update or with a new user.
+- **Brave extensions:** these are force-installed by the profile. Writing `/Library/Managed Preferences/com.brave.Browser.plist` with `sudo defaults write` failed on macOS 27.2.1: no error, and no file. That folder belongs to installed profiles (Screen Time puts one there too), so writing to it by hand would be a hack. Check the policy at `brave://policy` (it should say Mandatory / Platform). `cleanup.sh` removes the profile.
 - **Brave settings:** the same profile turns off Rewards, Wallet, VPN, News, Leo (`BraveAIChatEnabled`), local AI, the built-in AI APIs, and Chromium's generative AI features (`GenAiDefaultSettings` = 2). Tor windows stay on. Policy settings show as managed and can't be changed in Brave until the profile is removed.
 - **Cookie AutoDelete V3** (`jofioghmpdcgiiobkhmdojhjbjiejfbd`, [source](https://github.com/VasilisPlavos/Cookie-AutoDeleteV3), MIT) replaces the original, which left the Chrome Web Store with Manifest V2. It is the original's code ported to Manifest V3. Cookie Guardian had more users (7K vs 6K), but its source isn't published.
 - **Location Services:** turned off with the method from the macOS 26 STIG (sudo, then restart locationd). Cleanup deletes the key like every other setting. It may stay off after that, which is fine.
@@ -60,6 +69,7 @@ When bootstrap asks for the repo, enter `https://github.com/jmatura02/mac-setup-
 - **2026-12-05:** third real-Mac run. The Full Disk Access check failed even with access granted: it looked for `~/Library/Application Support/com.apple.TCC` (Homebrew's path), which macOS 27 doesn't have. It now reads the system `/Library/Application Support/com.apple.TCC`, which has the same protection.
 - **2026-12-05:** fourth real-Mac run finished cleanly. The Brave profile still needs its Install click. The Dock now goes on the left instead of the right.
 - **2026-12-06:** dropped the DuckDuckGo extension. Brave 1.100 blocks policy installs that change the search engine on a Mac without MDM (`extensions.blocked_low_trust_policy_installs`), and DDG does. Added Cookie AutoDelete V3 to the forcelist, Brave policies that turn off Rewards, Wallet, VPN, News and AI, and Discord to the casks. Tested on the Mac: the policies are live in Managed Preferences and Cookie AutoDelete V3 installed. Discord's install and cleanup were not tested.
+- **2026-12-06:** `brave.mobileconfig` became `mac-setup.mobileconfig`, which adds privacy restrictions, notification settings, Setup Assistant skip items, firewall and screen lock. `cleanup.sh` resets app permissions. New `verify.sh` asks the system whether each setting took effect, and `refresh.sh` runs it at the end. Installed on the Mac (27.2.1): all 21 checks pass. The profile shows as "<username> mac-setup". Not yet run through `cleanup.sh` and `setup.sh`.
 - **Next:** test in a Tart VM against "Done when" in `PROMPT.md`. Check these first:
   - the Brave profile installs, shows in `brave://policy`, and `cleanup.sh` removes it
   - Location Services is off (`sudo defaults read /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd LocationServicesEnabled` prints 0). The write prints `sandbox_extension_issue_file failed` but exits 0

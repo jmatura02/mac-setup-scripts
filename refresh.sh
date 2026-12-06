@@ -16,9 +16,11 @@ defaults delete com.apple.loginwindow MiniBuddyLaunchCount 2>/dev/null || true
 sudo killall locationd 2>/dev/null || true
 killall Dock
 
-if ! sudo profiles list -all 2>/dev/null | grep -q local.mac-setup.brave; then
-  log INFO "Opening Brave extensions profile (install it in System Settings > General > Device Management)"
-  open "$DIR/brave.mobileconfig"
+if ! sudo profiles list -all 2>/dev/null | grep -qE 'local\.mac-setup[[:space:]]*$'; then
+  log INFO "Opening $USER mac-setup profile (install it in System Settings > General > Device Management)"
+  tmp=$(mktemp -d)
+  plutil -replace PayloadDisplayName -string "$USER mac-setup" -o "$tmp/mac-setup.mobileconfig" "$DIR/mac-setup.mobileconfig"
+  open "$tmp/mac-setup.mobileconfig"
 fi
 
 log INFO "Copying dotfiles"
@@ -28,4 +30,6 @@ if command -v defaultbrowser >/dev/null && ! defaultbrowser | grep -q '^\* brows
   log INFO "Setting Brave as default browser (confirm the macOS dialog)"
   defaultbrowser browser
 fi
+log INFO "Checking settings took effect"
+"$DIR/verify.sh" || log ERROR "Some settings did not take effect (see FAIL above). Is the profile installed?"
 log INFO "Refresh done. Log out and back in for mouse acceleration"

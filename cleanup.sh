@@ -35,8 +35,9 @@ fi
 
 log INFO "Resetting settings"
 each_setting delete
-if sudo profiles list -all | grep -q local.mac-setup.brave; then
-  sudo profiles remove -identifier local.mac-setup.brave
+tccutil reset All # user-level app permissions (Photos, Camera, Contacts...) back to "ask"; no sudo keeps Full Disk Access
+if sudo profiles list -all | grep -qE 'local\.mac-setup[[:space:]]*$'; then
+  sudo profiles remove -identifier local.mac-setup
 fi
 killall Dock
 log INFO "Cleanup done"

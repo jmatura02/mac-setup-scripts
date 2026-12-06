@@ -11,5 +11,5 @@ check "sudo defaults write /var/db/locationd/Library/Preferences/ByHost/com.appl
 check "defaults write com.apple.SetupAssistant LastSeenBuddyBuildVersion -string $(sw_vers -buildVersion)"
 check "defaults delete NSGlobalDomain com.apple.mouse.linear"
 [ "$(grep -c '^defaults write com.apple.SetupAssistant DidSee' <<<"$out")" = 15 ] || { echo "FAIL: DidSee count"; exit 1; }
-plutil -lint -s "$DIR/brave.mobileconfig" || { echo "FAIL: brave.mobileconfig"; exit 1; }
+plutil -lint -s "$DIR/mac-setup.mobileconfig" || { echo "FAIL: mac-setup.mobileconfig"; exit 1; }
 echo "OK"
