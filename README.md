@@ -69,6 +69,7 @@ Later, `~/mac-setup/refresh.sh` pulls and re-applies settings and dotfiles witho
 - **2026-12-06:** reverted that, because `refresh.sh` failed copying into Brave's folder: Full Disk Access was gone. The cause was `cleanup.sh`'s `tccutil reset All`. Even without sudo it resets the system database too, and the log showed it deleting Terminal's `kTCCServiceSystemPolicyAllFiles`. Cleanup now resets a list of services that leaves out Full Disk Access, and vertical tabs are back. Shortened the top of this README to what it does and how to use it. Not yet run on the Mac.
 - **2026-12-06:** Brave's welcome tab: the profile now turns off P3A, crash reports, the usage ping and Web Discovery, so the tab stops asking about them. `verify.sh` checks the four. Closing the tab and picking Dark stay clicks (no supported way, see above). Not yet installed on the Mac; reinstall the profile to get them.
 - **2026-12-06:** Claude Code theme is Dark colorblind-friendly (`"theme": "dark-daltonized"` in the settings dotfile). Not yet checked on a first run.
+- **2026-12-07:** Dock back on the right (`orientation` in `lib.sh`). `test.sh` passes. Not yet run on the Mac; `refresh.sh` applies it.
 - **Next:** test in a Tart VM against "Done when" in `PROMPT.md`. Check these first:
   - the Brave profile installs, shows in `brave://policy`, and `cleanup.sh` removes it
   - Location Services is off (`sudo defaults read /var/db/locationd/Library/Preferences/ByHost/com.apple.locationd LocationServicesEnabled` prints 0). The write prints `sandbox_extension_issue_file failed` but exits 0
